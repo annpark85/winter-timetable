@@ -471,7 +471,7 @@ function renderAll(){
   (function(){
     const g0 = toMin(SCHEDULE.weeklyGrid.start), g1 = toMin(SCHEDULE.weeklyGrid.end);
     const MOBILE = !PRINTING && window.innerWidth <= 640;
-    const pxPerHour = PRINTING ? 30 : (MOBILE ? 54 : 40);
+    const pxPerHour = PRINTING ? 30 : (MOBILE ? 66 : 54);
     const H = (g1-g0)/60*pxPerHour;
     const y = m => (m-g0)/60*pxPerHour;
     const week = $("week");
