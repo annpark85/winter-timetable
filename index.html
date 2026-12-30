@@ -31,7 +31,6 @@ h2{font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-w
 h2 .sub{font-size:12px;color:var(--muted);font-weight:400}
 
 /* header */
-.todaybar{font-size:17px;font-weight:800;text-align:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 14px;margin-bottom:12px}
 .hero{position:relative;background:linear-gradient(135deg,#fff4e3,#fdeee6 60%,#f6ecfb);border:1px solid var(--line);border-radius:20px;padding:22px 22px 18px;overflow:hidden}
 .hero h1{margin:0;font-size:26px}
 .ev.oneoff{background:#e8eef9;color:#2f4f8f;border-left:3px solid #4f7fd6;font-weight:600}
@@ -91,7 +90,8 @@ border-bottom:1px dashed var(--line);font-size:14px}
 .week-title{margin:0;min-width:168px;text-align:center;font-size:20px;font-weight:800;line-height:1.3}
 .week-title small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
 .week .hd .dt{margin-left:4px;font-weight:600;color:var(--muted);white-space:nowrap}
-.week .hd.today{color:var(--hol)} .week .hd.today .dt{color:var(--hol)}
+.week .hd.today,.week .hd.today .dt{color:#2563eb}
+.week .hd .now{margin-left:3px;white-space:nowrap}
 .week .tag{display:block;margin:3px 3px 0;padding:1px 3px;border-radius:5px;font-size:11px;font-weight:700;line-height:1.3}
 .week .tag.hol{background:#fdecec;color:var(--hol)} .week .tag.trip{background:var(--tr);color:#fff}
 .week .tag.school,.week .tag.oneoff{background:#e8eef9;color:#2f4f8f}
@@ -149,7 +149,7 @@ border-bottom:1px dashed var(--line);font-size:14px}
 .ev.hol{color:var(--hol);font-weight:700}
 .ev.school{background:#e8eef9;color:#2f4f8f;font-weight:700}
 .march .cell{min-height:60px}
-.cell.today{outline:2px solid #d64545;outline-offset:-2px}
+.cell.today{outline:2px solid #2563eb;outline-offset:-2px}
 
 .datelist{font-size:13px;margin-top:10px}
 .chip{display:inline-block;border-radius:999px;padding:1px 9px;margin:2px 3px 2px 0;font-size:12px;background:var(--bb-bg);border:1px solid var(--bb);color:#8a4510}
@@ -180,7 +180,6 @@ border-bottom:1px dashed var(--line);font-size:14px}
 .week-hint{display:none;font-size:11.5px;color:var(--muted);margin:-4px 0 6px}
 @media (max-width:640px){
   .wrap{padding:12px 10px 40px}
-  .todaybar{font-size:15px;padding:7px 10px;margin-bottom:10px;border-radius:12px}
   .hero{padding:14px 14px;border-radius:16px}
   .hero h1{font-size:20px}
   .card{padding:12px 10px;margin-top:12px;border-radius:14px}
@@ -190,6 +189,7 @@ border-bottom:1px dashed var(--line);font-size:14px}
   .week .hd{font-size:11.5px;padding:5px 0}
   .week-title{font-size:17px}
   .week .hd .dt{margin-left:2px;font-size:11px;letter-spacing:-.3px}
+  .week .hd .now{display:block;margin:0;font-size:10.5px;line-height:1.2}
   .week .tag{margin:2px 1px 0;padding:1px;font-size:9px;letter-spacing:-.4px}
   .timecol .tl{right:3px;font-size:8.5px;letter-spacing:-.2px}
   .blk{left:2px;right:2px;border-radius:7px;padding:2px 2px;border-width:1.5px;text-align:center;line-height:1.15;word-break:keep-all}
@@ -263,7 +263,6 @@ a{color:#2f4f8f}
 <div class="wrap">
 
 <!-- ============ HEADER ============ -->
-<div class="todaybar" id="todayBar"></div>
 <header class="hero">
   <h1>🏀 슬이 겨울방학 시간표</h1>
 </header>
@@ -488,7 +487,6 @@ function renderAll(){
 
   // ---------- 헤더 KPI ----------
   const today = koreaToday();
-  $("todayBar").textContent = `오늘 ${today.getFullYear()}년 ${today.getMonth()+1}월 ${today.getDate()}일 (${WD[today.getDay()]})`;
   // KPI cards removed per user request
 
   // ---------- 시간 미정 ----------
@@ -536,7 +534,7 @@ function renderAll(){
       return t.map(x=>`<span class="tag ${x[0]}">${x[1]}</span>`).join("");
     };
 
-    let html = `<div class="hd"></div>` + days.map(dt=>`<div class="hd${key(dt)===key(today)?" today":""}">${WD[dt.getDay()]}${MOBILE?"":"요일"}<span class="dt">${md(dt)}</span>${tagsOf(dt)}</div>`).join("") + `<div class="hd"></div>`;
+    let html = `<div class="hd"></div>` + days.map(dt=>`<div class="hd${key(dt)===key(today)?" today":""}">${WD[dt.getDay()]}${MOBILE?"":"요일"}<span class="dt">${md(dt)}</span>${key(dt)===key(today)?`<span class="now">(오늘)</span>`:""}${tagsOf(dt)}</div>`).join("") + `<div class="hd"></div>`;
     html += `<div class="timecol" style="height:${H+14}px">`;
     for(let m=g0;m<=g1;m+=60) html += `<div class="tl" style="top:${y(m)}px">${MOBILE ? (Math.floor(m/60)+":00") : (String(Math.floor(m/60)).padStart(2,"0")+":00")}</div>`;
     html += `</div>`;
