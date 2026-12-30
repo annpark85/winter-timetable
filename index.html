@@ -344,6 +344,7 @@ const SCHEDULE = {
     { id:"en", name:"리더스나인", status:"확정", days:[1,3], start:"15:55", end:"17:35",
       from:"2027-01-01",
       skipHolidays:true,
+      calTime:{ "2027-01-04":"15:45<wbr>(10m일찍)" },   // 이 날짜만 달력에 다르게 표시
       note:"월·수 15:55–17:35 (100분)" },
 
     { id:"enflex", name:"리더스나인 1:1", status:"유동", days:[5], start:"13:00", end:"18:00",
@@ -522,7 +523,7 @@ function renderAll(){
       if(!hasActivity(a,dt)) return;
       if(a.status==="유동") ev.push([a.id, `${a.name}${PBR}${a.calLabel || "시간 조율"}`, a.start]);
       else if(a.flexDays && a.flexDays.includes(dt.getDay())) ev.push([a.id+" flexday", `${a.name}(선택)${PBR}${fmt12(a.start)}`, a.start]);
-      else ev.push([a.id, `${a.name}${PBR}${fmt12(a.start)}`, a.start]);
+      else ev.push([a.id, `${a.name}${PBR}${(a.calTime && a.calTime[key(dt)]) || fmt12(a.start)}`, a.start]);
     });
     if (key(dt)===key(E)) ev.push(["school","방학 마지막 날"]);
     const order = {school:0, hol:1, trip:1};
