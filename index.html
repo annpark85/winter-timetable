@@ -80,7 +80,7 @@ border-bottom:1px dashed var(--line);font-size:14px}
 .sw.tr{background:var(--tr-bg);border:2px solid var(--tr)}
 
 .week-scroll{overflow-x:auto;overflow-y:hidden}
-/* week-cols */.week{display:grid;grid-template-columns:46px repeat(5,minmax(0,1fr))}
+/* week-cols */.week{display:grid;grid-template-columns:46px repeat(5,minmax(0,1fr)) 34px}
 .week .hd{text-align:center;font-weight:700;padding:6px 0;border-bottom:2px solid var(--line)}
 .week .hd small{display:block;font-weight:500;color:var(--muted);font-size:11px}
 .timecol{position:relative}
@@ -154,6 +154,11 @@ border-bottom:1px dashed var(--line);font-size:14px}
 .notes li{margin:3px 0}
 .foot{text-align:center;color:var(--muted);font-size:11.5px;margin-top:18px}
 
+.sidecol{position:relative;overflow:hidden}
+.brk{position:absolute;left:4px;right:0;display:flex;align-items:center}
+.brk::before{content:"";flex:none;align-self:stretch;width:6px;border:2px solid var(--dr);border-left:0;border-radius:0 5px 5px 0}
+.brk span{writing-mode:vertical-rl;text-orientation:upright;white-space:nowrap;margin-left:4px;font-size:12px;line-height:1.2;font-weight:700;color:#42631a}
+@media (max-width:640px){.brk{left:1px}.brk::before{width:5px}.brk span{margin-left:1px;font-size:10.5px;line-height:1;width:11px}}
 .week-note{margin:8px 0 0;padding:7px 10px;font-size:12.5px;background:var(--dr-bg);border-radius:8px;color:#42631a}
 .week-hint{display:none;font-size:11.5px;color:var(--muted);margin:-4px 0 6px}
 @media (max-width:640px){
@@ -164,7 +169,7 @@ border-bottom:1px dashed var(--line);font-size:14px}
   .card{padding:12px 10px;margin-top:12px;border-radius:14px}
   h2{font-size:16px;margin:0 0 8px;gap:6px}
   h2 .sub{font-size:11px}
-  .week{grid-template-columns:32px repeat(5,minmax(0,1fr));min-width:0}
+  .week{grid-template-columns:30px repeat(5,minmax(0,1fr)) 19px;min-width:0}
   .week .hd{font-size:11.5px;padding:5px 0}
   .week .hd small{font-size:8.5px;letter-spacing:-.2px}
   .timecol .tl{right:3px;font-size:8.5px;letter-spacing:-.2px}
@@ -308,6 +313,8 @@ const SCHEDULE = {
   },
 
   weeklyGrid: { start: "08:00", end: "20:00" },   // 주간 시간표 표시 범위
+
+  practice: { start:"14:00", end:"20:00", label:"드럼 연습 가능" },   // 주간 시간표 오른쪽 묶음 표시
 
   activities: [
     { id:"bb", name:"농구", status:"확정", days:[2,4], start:"08:50", end:"10:00",
@@ -478,7 +485,7 @@ function renderAll(){
     const H = (g1-g0)/60*pxPerHour;
     const y = m => (m-g0)/60*pxPerHour;
     const week = $("week");
-    let html = `<div></div>` + [1,2,3,4,5].map(d=>`<div class="hd">${WD[d]}요일${(d===2||d===4)?'<small>농구 지정일만</small>':'<small>&nbsp;</small>'}</div>`).join("");
+    let html = `<div></div>` + [1,2,3,4,5].map(d=>`<div class="hd">${WD[d]}요일${(d===2||d===4)?'<small>농구 지정일만</small>':'<small>&nbsp;</small>'}</div>`).join("") + `<div class="hd"></div>`;
     // time column
     let tc = `<div class="timecol" style="height:${H+14}px">`;
     for(let m=g0;m<=g1;m+=60) tc += `<div class="tl" style="top:${y(m)}px">${MOBILE ? (Math.floor(m/60)+":00") : (String(Math.floor(m/60)).padStart(2,"0")+":00")}</div>`;
@@ -510,6 +517,8 @@ function renderAll(){
       col += `</div>`;
       html += col;
     }
+    const pr = SCHEDULE.practice;   // 시간표 오른쪽 묶음 표시
+    html += `<div class="sidecol" style="height:${H+14}px"><div class="brk" style="top:${y(toMin(pr.start))}px;height:${y(toMin(pr.end))-y(toMin(pr.start))}px"><span>${pr.label}</span></div></div>`;
     week.innerHTML = html;
   })();
 
