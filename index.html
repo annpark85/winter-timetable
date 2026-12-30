@@ -17,7 +17,7 @@
   --tr:#8b6fd1; --tr-bg:#efe9fb;
   --rd:#c2506e; --rd-bg:#fdeaf0;
   --hol:#d64545;
-  --eng:#4f7fd6; --eng-bg:#e8eef9; --math:#c2558a;
+  --eng:#4f7fd6; --eng-bg:#e8eef9; --math:#c2558a; --math-bg:#fbe8f2;
   --confirm:#2e7d5b;
 }
 *{box-sizing:border-box}
@@ -94,6 +94,7 @@ border-bottom:1px dashed var(--line);font-size:14px}
 .blk.jj{background:var(--jj-bg);border:2px solid var(--jj);color:#1f5f57;z-index:2}
 .blk.rd{background:var(--rd-bg);border:2px solid var(--rd);color:#7d2c46}
 .blk.rd.flexday{background:repeating-linear-gradient(135deg,#fdeaf0 0 8px,#f7d3df 8px 16px);border-style:dashed}
+.blk.math{background:var(--math-bg);border:2px solid var(--math);color:#7a2f57}
 .blk.en{background:var(--eng-bg);border:2px solid var(--eng);color:#2f4f8f}
 .blk.enflex{background:repeating-linear-gradient(135deg,#e8eef9 0 8px,#d4e1f7 8px 16px);border:2px dashed var(--eng);color:#2f4f8f;z-index:1;padding-bottom:44px}
 .blk.es{background:repeating-linear-gradient(135deg,#fff8e1 0 8px,#fbe9ad 8px 16px);border:2px dashed var(--es);color:#6e4a0c}
@@ -124,6 +125,7 @@ border-bottom:1px dashed var(--line);font-size:14px}
 .ev.jj{background:var(--jj-bg);color:#1f5f57;border-left:3px solid var(--jj)}
 .ev.rd{background:var(--rd-bg);color:#7d2c46;border-left:3px solid var(--rd)}
 .ev.rd.flexday{background:repeating-linear-gradient(135deg,#fdeaf0 0 5px,#f7d3df 5px 10px);border:1px dashed var(--rd)}
+.ev.math{background:var(--math-bg);color:#7a2f57;border-left:3px solid var(--math)}
 .ev.en{background:var(--eng-bg);color:#2f4f8f;border-left:3px solid var(--eng)}
 .ev.enflex{background:repeating-linear-gradient(135deg,#e8eef9 0 5px,#d4e1f7 5px 10px);color:#2f4f8f;border:1px dashed var(--eng)}
 .ev.es{background:repeating-linear-gradient(135deg,#fff8e1 0 5px,#fbe9ad 5px 10px);color:#6e4a0c;border:1px dashed var(--es)}
@@ -318,12 +320,17 @@ const SCHEDULE = {
       skipHolidays:true,
       note:"화·목·금 17:00–18:00" },
 
-    { id:"rd", name:"책나무", status:"확정", days:[1,3,5], flexWeek:[1,3,5],  // 주간 시간표에서만 점선(요일 선택)
+    { id:"rd", name:"책나무", status:"확정", days:[1,2,5], flexWeek:[1,2,5],  // 주간 시간표에서만 점선(요일 선택)
       start:"11:00", end:"12:20",
       from:"2027-01-01",   // 1월부터
       skipDates:["2027-02-12"],   // 위례솔초 입학 시험 날은 수업 없음
       skipHolidays:true,
-      note:"1월부터 월·수·금 · 20회 (2/12 제외)" },
+      note:"1월부터 월·화·금 · 20회 (2/12 제외)" },
+
+    { id:"math", name:"수학과외", status:"확정", days:[3], start:"10:30", end:"12:00",
+      skipFirstDay:true,
+      skipHolidays:true,
+      note:"수 10:30–12:00" },
 
     { id:"en", name:"리더스나인", status:"확정", days:[1,3], start:"15:55", end:"17:35",
       from:"2027-01-01",
@@ -346,23 +353,22 @@ const SCHEDULE = {
 
   // 시간표 칸에 넣지 않고 '시간 미정' 박스에만 표시
   tbd: [
-    { name:"수학과외", freq:"주1회", detail:"남는 시간에 배치" },
   ],
 
   // 스스로 공부 (학원 외, 매일)
   selfStudy: [
-    { icon:"🔢", name:"단꿈 수학", detail:"주 2회" },
+    { icon:"🔢", name:"단꿈 수학", detail:"주 2회 (단원평가 제외)" },
     { icon:"🏛️", name:"단꿈 역사", detail:"주 2회" },
-    { icon:"📚", name:"독서", detail:"자유 · 책 읽고 독서기록장 쓰기" }
+    { icon:"📚", name:"독서", detail:"자유" }
   ],
 
   // 학원 목록 (확정 / 미정)
   academyList: [
     { icon:"🔤", name:"영어 (리더스나인)", detail:"월·수 15:55–17:35 · 금 13:00–18:00 중 90분 (1:1)", ok:true },
     { icon:"🏀", name:"농구", detail:"화·목 08:50–10:00", ok:true },
-    { icon:"📐", name:"수학과외", detail:"주 1회 · 시간 미정", ok:false },
+    { icon:"📐", name:"수학과외", detail:"주 1회 · 수 10:30–12:00", ok:true },
     { icon:"🥋", name:"주짓수", detail:"월·수 18:00–19:00 · 화·목·금 17:00–18:00", ok:true },
-    { icon:"📚", name:"책나무", detail:"주3회 11:00~12:20 요일 선택 가능 (월수금)", ok:true },
+    { icon:"📚", name:"책나무", detail:"주3회 11:00~12:20 (월화금 · 요일 선택 가능)", ok:true },
   ],
 
 
@@ -375,7 +381,7 @@ const SCHEDULE = {
             ["문의","031-8023-9887"],
             ["링크","<a href=\"https://map.naver.com/p/entry/place/1206545166\" target=\"_blank\" rel=\"noopener\">네이버 지도에서 보기</a>"]] },
     { act:"rd", title:"📚 책나무 성남위례점",
-      rows:[["시간","주3회 11:00~12:20 요일 선택 가능 (월수금)"],
+      rows:[["시간","주3회 11:00~12:20 (월화금 · 요일 선택 가능)"],
             ["기간","1월부터 (2/12 위례솔초 입학 시험 날 제외)"],
             ["횟수","20회 (두 달)"],
             ["수업","1회에 두 권, 각자 원하는 책 · 퀴즈 풀기 · 독서록 쓰기 · 어휘학습"],
@@ -439,6 +445,7 @@ function renderAll(){
   // KPI cards removed per user request
 
   // ---------- 시간 미정 ----------
+  document.querySelector(".tbd").style.display = SCHEDULE.tbd.length ? "" : "none";
   $("tbdList").innerHTML = SCHEDULE.tbd.map(t=>`<li><span class="pill undec">미정</span><div><b>${t.name}</b> · ${t.freq}${t.detail?`<br><span style="font-size:12.5px;color:#6b5f55">${t.detail}</span>`:""}</div></li>`).join("");
 
   // ---------- 스스로 공부 / 학원 ----------
@@ -478,7 +485,7 @@ function renderAll(){
         }
         if(a.flexWeek && a.flexWeek.includes(d)){
           cls += " flexday";
-          title = `${a.name}${MOBILE?"<br>":" "}<span class="badge flex">선택</span>`;
+          title = `${a.name}`;
         }
         col += `<div class="blk ${cls}" style="top:${top+2}px;height:${h-4}px"><b>${title}</b><small>${sub}</small></div>`;
       });
