@@ -18,6 +18,7 @@
   --rd:#c2506e; --rd-bg:#fdeaf0;
   --hol:#d64545;
   --eng:#4f7fd6; --eng-bg:#e8eef9; --math:#c2558a; --math-bg:#fbe8f2;
+  --dr:#6b9a2f; --dr-bg:#eff6df;
   --confirm:#2e7d5b;
 }
 *{box-sizing:border-box}
@@ -95,6 +96,7 @@ border-bottom:1px dashed var(--line);font-size:14px}
 .blk.rd{background:var(--rd-bg);border:2px solid var(--rd);color:#7d2c46}
 .blk.rd.flexday{background:repeating-linear-gradient(135deg,#fdeaf0 0 8px,#f7d3df 8px 16px);border-style:dashed}
 .blk.math{background:var(--math-bg);border:2px solid var(--math);color:#7a2f57}
+.blk.dr{background:var(--dr-bg);border:2px solid var(--dr);color:#42631a}
 .blk.en{background:var(--eng-bg);border:2px solid var(--eng);color:#2f4f8f}
 .blk.enflex{background:repeating-linear-gradient(135deg,#e8eef9 0 8px,#d4e1f7 8px 16px);border:2px dashed var(--eng);color:#2f4f8f;z-index:1;padding-bottom:44px}
 .blk.es{background:repeating-linear-gradient(135deg,#fff8e1 0 8px,#fbe9ad 8px 16px);border:2px dashed var(--es);color:#6e4a0c}
@@ -126,6 +128,7 @@ border-bottom:1px dashed var(--line);font-size:14px}
 .ev.rd{background:var(--rd-bg);color:#7d2c46;border-left:3px solid var(--rd)}
 .ev.rd.flexday{background:repeating-linear-gradient(135deg,#fdeaf0 0 5px,#f7d3df 5px 10px);border:1px dashed var(--rd)}
 .ev.math{background:var(--math-bg);color:#7a2f57;border-left:3px solid var(--math)}
+.ev.dr{background:var(--dr-bg);color:#42631a;border-left:3px solid var(--dr)}
 .ev.en{background:var(--eng-bg);color:#2f4f8f;border-left:3px solid var(--eng)}
 .ev.enflex{background:repeating-linear-gradient(135deg,#e8eef9 0 5px,#d4e1f7 5px 10px);color:#2f4f8f;border:1px dashed var(--eng)}
 .ev.es{background:repeating-linear-gradient(135deg,#fff8e1 0 5px,#fbe9ad 5px 10px);color:#6e4a0c;border:1px dashed var(--es)}
@@ -333,6 +336,11 @@ const SCHEDULE = {
       skipHolidays:true,
       note:"수 10:30–12:00" },
 
+    { id:"dr", name:"드럼", status:"확정", days:[4], start:"14:00", end:"14:50",
+      from:"2027-01-01",
+      skipHolidays:true,
+      note:"목 14:00–14:50 (50분)" },
+
     { id:"en", name:"리더스나인", status:"확정", days:[1,3], start:"15:55", end:"17:35",
       from:"2027-01-01",
       skipHolidays:true,
@@ -369,6 +377,7 @@ const SCHEDULE = {
     { icon:"🏀", name:"농구", detail:"화·목 08:50–10:00", ok:true },
     { icon:"📐", name:"수학과외", detail:"주 1회 · 수 10:30–12:00", ok:true },
     { icon:"🥋", name:"주짓수", detail:"월·수 18:00–19:00 · 화·목·금 17:00–18:00", ok:true },
+    { icon:"🥁", name:"드럼", detail:"목 14:00–14:50 (50분)", ok:true },
     { icon:"📚", name:"책나무", detail:"주3회 11:00~12:20 (월화금 · 요일 선택 가능)", ok:true },
   ],
 
