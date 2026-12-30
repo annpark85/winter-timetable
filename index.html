@@ -323,9 +323,10 @@ const SCHEDULE = {
     { id:"rd", name:"책나무", status:"확정", days:[1,2,5], flexWeek:[1,2,5],  // 주간 시간표에서만 점선(요일 선택)
       start:"11:00", end:"12:20",
       from:"2027-01-01",   // 1월부터
+      extraDates:["2027-01-21","2027-02-11"],   // 목요일 보충
       skipDates:["2027-02-12"],   // 위례솔초 입학 시험 날은 수업 없음
       skipHolidays:true,
-      note:"1월부터 월·화·금 · 20회 (2/12 제외)" },
+      note:"1월부터 월·화·금 + 목 보충 1/21, 2/11 · 20회 (2/12 제외)" },
 
     { id:"math", name:"수학과외", status:"확정", days:[3], start:"10:30", end:"12:00",
       skipFirstDay:true,
@@ -383,7 +384,7 @@ const SCHEDULE = {
     { act:"rd", title:"📚 책나무 성남위례점",
       rows:[["시간","주3회 11:00~12:20 (월화금 · 요일 선택 가능)"],
             ["기간","1월부터 (2/12 위례솔초 입학 시험 날 제외)"],
-            ["횟수","20회 (두 달)"],
+            ["횟수","20회 (두 달) · 목요일 보충 1/21, 2/11 포함"],
             ["수업","1회에 두 권, 각자 원하는 책 · 퀴즈 풀기 · 독서록 쓰기 · 어휘학습"],
             ["장소","경기 성남시 수정구 위례동로 141 우성메디피아 906호"],
             ["문의","0507-1332-9823"],
@@ -431,6 +432,7 @@ function renderAll(){
     if (a.skipFirstDay && key(dt)===key(S)) return false;
     if (a.from && dt < parse(a.from)) return false;
     if (a.skipDates && a.skipDates.includes(key(dt))) return false;
+    if (a.extraDates && a.extraDates.includes(key(dt))) return true;
     return a.days.includes(dt.getDay());
   }
   function datesOf(a){
