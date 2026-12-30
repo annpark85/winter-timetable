@@ -146,6 +146,9 @@ border-bottom:1px dashed var(--line);font-size:14px}
 .info{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px}
 .info h4{margin:0 0 4px;font-size:14px}
 .info dl{display:grid;grid-template-columns:64px 1fr;gap:2px 8px;margin:0}
+.info dd:has(.map){display:flex;align-items:flex-start;gap:8px}
+.info dd:has(.map) span{flex:1;min-width:0}
+.info .map{flex:none;white-space:nowrap;font-size:11.5px;font-weight:700;text-decoration:none;color:#1c7a3c;background:#eaf7ee;border:1px solid #a9d9b8;border-radius:999px;padding:2px 9px}
 .info dt{color:var(--muted)}
 .info dd{margin:0}
 .remind{margin-top:10px;background:#fdecec;border:1px solid #f1b5b5;border-radius:10px;padding:8px 12px;font-size:13.5px}
@@ -394,33 +397,28 @@ const SCHEDULE = {
 
   academies: [
     { act:"bb", title:"🏀 농구 · 위례썬더스 겨울방학 특강",
-      rows:[["반","1부 08:50–10:00 (70분) · 초등 4,5반"],
-            ["장소","성남시 수정구 위례광장로 104 오벨리스크 B1 134, 135호 위례썬더스 전용체육관 (롯데시네마 옆)"],
+      rows:[["장소","<span>성남시 수정구 위례광장로 104 오벨리스크 B1 134, 135호 위례썬더스 전용체육관 (롯데시네마 옆)</span><a class=\"map\" href=\"https://map.naver.com/p/entry/place/1206545166\" target=\"_blank\" rel=\"noopener\">네이버 지도</a>"],
+            ["반","1부 08:50–10:00 (70분) · 초등 4,5반"],
             ["셔틀","가능"],
             ["기간","1/4–1/29, 2/1–2/26 (2/8–9 구정 제외)"],
-            ["문의","031-8023-9887"],
-            ["링크","<a href=\"https://map.naver.com/p/entry/place/1206545166\" target=\"_blank\" rel=\"noopener\">네이버 지도에서 보기</a>"]] },
+            ["문의","031-8023-9887"]] },
     { act:"rd", title:"📚 책나무 성남위례점",
-      rows:[["시간","주3회 11:00~12:20 (월화금 · 요일 선택 가능)"],
+      rows:[["장소","<span>경기 성남시 수정구 위례동로 141 우성메디피아 906호</span><a class=\"map\" href=\"https://naver.me/G2YNoxKb\" target=\"_blank\" rel=\"noopener\">네이버 지도</a>"],
+            ["시간","주3회 11:00~12:20 (월화금 · 요일 선택 가능)"],
             ["기간","1월부터 (2/12 위례솔초 입학 시험 날 제외)"],
             ["횟수","20회 (두 달) · 목요일 보충 1/21, 2/11 포함"],
             ["수업","1회에 두 권, 각자 원하는 책 · 퀴즈 풀기 · 독서록 쓰기 · 어휘학습"],
-            ["장소","경기 성남시 수정구 위례동로 141 우성메디피아 906호"],
-            ["문의","0507-1332-9823"],
-            ["링크","<a href=\"https://naver.me/G2YNoxKb\" target=\"_blank\" rel=\"noopener\">네이버 지도에서 보기</a>"]] },
+            ["문의","0507-1332-9823"]] },
     { act:"jj", title:"🥋 주짓수 · 위례 어센틱 주짓수",
-      rows:[["시간","월·수 18:00–19:00 · 화·목·금 17:00–18:00"],
-            ["장소","경기 성남시 수정구 위례동로 135 신성위캐슬타워 402호"],
-            ["링크","<a href=\"https://map.naver.com/p/entry/place/1236279316\" target=\"_blank\" rel=\"noopener\">네이버 지도에서 보기</a>"]] },
+      rows:[["장소","<span>경기 성남시 수정구 위례동로 135 신성위캐슬타워 402호</span><a class=\"map\" href=\"https://map.naver.com/p/entry/place/1236279316\" target=\"_blank\" rel=\"noopener\">네이버 지도</a>"],
+            ["시간","월·수 18:00–19:00 · 화·목·금 17:00–18:00"]] },
     { act:"dr", title:"🥁 드럼 · 뉴욕드럼학원",
-      rows:[["시간","목 14:00–14:50 (50분)"],
-            ["장소","경기 성남시 수정구 위례동로 135-6 이너매스 702호"],
-            ["링크","<a href=\"https://naver.me/x6JLuvHo\" target=\"_blank\" rel=\"noopener\">네이버 지도에서 보기</a>"]] },
+      rows:[["장소","<span>경기 성남시 수정구 위례동로 135-6 이너매스 702호</span><a class=\"map\" href=\"https://naver.me/x6JLuvHo\" target=\"_blank\" rel=\"noopener\">네이버 지도</a>"],
+            ["시간","목 14:00–14:50 (50분)"]] },
     { act:"en", title:"🔤 리더스나인 · 리더스9어학원",
-      rows:[["시간","월·수 15:55–17:35 (100분) · 금 13:00–18:00 중 90분 (1:1)"],
-            ["장소","경기 성남시 수정구 위례동로 141 우성메디피아 406호(1관) / 506호(2관)"],
-            ["문의","031-722-1999(1관) · 031-722-1990(2관)"],
-            ["링크","<a href=\"https://map.naver.com/p/entry/place/1323988149\" target=\"_blank\" rel=\"noopener\">네이버 지도에서 보기</a>"]] }
+      rows:[["장소","<span>경기 성남시 수정구 위례동로 141 우성메디피아 406호(1관) / 506호(2관)</span><a class=\"map\" href=\"https://map.naver.com/p/entry/place/1323988149\" target=\"_blank\" rel=\"noopener\">네이버 지도</a>"],
+            ["시간","월·수 15:55–17:35 (100분) · 금 13:00–18:00 중 90분 (1:1)"],
+            ["문의","031-722-1999(1관) · 031-722-1990(2관)"]] }
   ],
 
 };
