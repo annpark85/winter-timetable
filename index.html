@@ -82,7 +82,14 @@ border-bottom:1px dashed var(--line);font-size:14px}
 .week-scroll{overflow-x:auto;overflow-y:hidden}
 /* week-cols */.week{display:grid;grid-template-columns:46px repeat(5,minmax(0,1fr)) 34px}
 .week .hd{text-align:center;font-weight:700;padding:6px 0;border-bottom:2px solid var(--line)}
-.week .hd small{display:block;font-weight:500;color:var(--muted);font-size:11px}
+.week-title{margin:0 0 6px;text-align:center;font-size:20px;font-weight:800;line-height:1.3}
+.week-title small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+.week .hd .dt{margin-left:4px;font-weight:600;color:var(--muted);white-space:nowrap}
+.week .hd.today{color:var(--hol)} .week .hd.today .dt{color:var(--hol)}
+.week .tag{display:block;margin:3px 3px 0;padding:1px 3px;border-radius:5px;font-size:11px;font-weight:700;line-height:1.3}
+.week .tag.hol{background:#fdecec;color:var(--hol)} .week .tag.trip{background:var(--tr);color:#fff}
+.week .tag.school,.week .tag.oneoff{background:#e8eef9;color:#2f4f8f}
+.daycol.hol{background:#fdf3f3} .daycol.trip{background:var(--tr-bg)}
 .timecol{position:relative}
 .timecol .tl{position:absolute;right:6px;transform:translateY(-50%);font-size:11px;color:var(--muted)}
 .daycol{position:relative;border-left:1px solid var(--line)}
@@ -175,7 +182,9 @@ border-bottom:1px dashed var(--line);font-size:14px}
   h2 .sub{font-size:11px}
   .week{grid-template-columns:30px repeat(5,minmax(0,1fr)) 19px;min-width:0}
   .week .hd{font-size:11.5px;padding:5px 0}
-  .week .hd small{font-size:8.5px;letter-spacing:-.2px}
+  .week-title{font-size:17px}
+  .week .hd .dt{margin-left:2px;font-size:11px;letter-spacing:-.3px}
+  .week .tag{margin:2px 1px 0;padding:1px;font-size:9px;letter-spacing:-.4px}
   .timecol .tl{right:3px;font-size:8.5px;letter-spacing:-.2px}
   .blk{left:2px;right:2px;border-radius:7px;padding:2px 2px;border-width:1.5px;text-align:center;line-height:1.15;word-break:keep-all}
   .blk b{font-size:9.5px;line-height:1.15}
@@ -255,7 +264,8 @@ a{color:#2f4f8f}
 
 <!-- ============ 주간 기본 시간표 ============ -->
 <section class="card weekcard">
-  <h2>📅 주간 기본 시간표 (월–금)</h2>
+  <h2>📅 주간 시간표</h2>
+  <p class="week-title" id="weekTitle"></p>
   <div class="week-scroll"><div class="week" id="week"></div></div>
   <p class="week-note"><b>드럼 연습</b> · 14:00~20:00 사이 <span style="white-space:nowrap">30분~1시간</span> 예약 or 워크인으로 가능</p>
 </section>
@@ -424,7 +434,11 @@ const SCHEDULE = {
 /* ====================== 여기까지가 수정 영역 ====================== */
 
 let PRINTING = false;
+// 접속한 곳과 상관없이 한국 날짜로 계산
+function koreaToday(){ const k = new Date(Date.now() + 9*3600*1000); return new Date(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate()); }
+let shownDay = 0;
 function renderAll(){
+  shownDay = koreaToday().getTime();
   const PBR = PRINTING ? " " : "<br>";
   const WD = ["일","월","화","수","목","금","토"];
   const $ = id => document.getElementById(id);
@@ -462,7 +476,7 @@ function renderAll(){
 
 
   // ---------- 헤더 KPI ----------
-  const today = new Date(); today.setHours(0,0,0,0);
+  const today = koreaToday();
   $("todayBar").textContent = `오늘 ${today.getFullYear()}년 ${today.getMonth()+1}월 ${today.getDate()}일 (${WD[today.getDay()]})`;
   // KPI cards removed per user request
 
@@ -474,49 +488,63 @@ function renderAll(){
   $("selfList").innerHTML = SCHEDULE.selfStudy.map(t=>`<li><span class="icon">${t.icon}</span><div><b>${t.name}</b><br><span style="font-size:12.5px;color:#6b5f55">${t.detail}</span></div></li>`).join("");
   $("acadList").innerHTML = SCHEDULE.academyList.map(a=>`<li><span class="icon">${a.icon}</span><div><b>${a.name}</b>${a.ok?"":`<span class="mini undec">미정</span>`}<br><span style="font-size:12.5px;color:#6b5f55">${a.detail}</span></div></li>`).join("");
 
-  // ---------- 주간 기본 시간표 ----------
+  // ---------- 주간 시간표 (접속한 날짜가 속한 주) ----------
   (function(){
     const g0 = toMin(SCHEDULE.weeklyGrid.start), g1 = toMin(SCHEDULE.weeklyGrid.end);
     const MOBILE = !PRINTING && window.innerWidth <= 640;
     const pxPerHour = PRINTING ? 30 : (MOBILE ? 66 : 54);
     const H = (g1-g0)/60*pxPerHour;
     const y = m => (m-g0)/60*pxPerHour;
-    const week = $("week");
-    let html = `<div></div>` + [1,2,3,4,5].map(d=>`<div class="hd">${WD[d]}요일${(d===2||d===4)?'<small>농구 지정일만</small>':'<small>&nbsp;</small>'}</div>`).join("") + `<div class="hd"></div>`;
-    // time column
-    let tc = `<div class="timecol" style="height:${H+14}px">`;
-    for(let m=g0;m<=g1;m+=60) tc += `<div class="tl" style="top:${y(m)}px">${MOBILE ? (Math.floor(m/60)+":00") : (String(Math.floor(m/60)).padStart(2,"0")+":00")}</div>`;
-    tc += `</div>`;
-    html += tc;
-    for(let d=1; d<=5; d++){
-      let col = `<div class="daycol" style="height:${H+14}px">`;
-      for(let m=g0;m<=g1;m+=30) col += `<div class="hl${m%60?' half':''}" style="top:${y(m)}px"></div>`;
-      SCHEDULE.activities.forEach(a=>{
-        if(!a.days.includes(d)) return;
-        if(!a.start || !a.end) return;
-        const top = y(toMin(a.start)), h = y(toMin(a.end))-top;
-        let cls = a.id, title="", sub="";
-        if(a.status==="유동"){
-          const bc = a.id==="enflex" ? "enflex" : "flex";
-          const bl = a.badgeLabel || "유동";
-          title = `${a.name}${MOBILE?"<br>":" "}<span class="badge ${bc}">${bl}</span>`;
-          sub = MOBILE && a.rangeLabel ? a.rangeLabel.replace(" ","<br>") : (a.rangeLabel || `${fmt12(a.start)}–${fmt12(a.end)}`);
-        } else {
-          title = `${a.name}`;
-          sub = MOBILE ? `${fmt12(a.start)}<br>–${fmt12(a.end)}` : `${fmt12(a.start)}–${fmt12(a.end)}`;
-        }
-        if(a.flexWeek && a.flexWeek.includes(d)){
-          cls += " flexday";
-          title = `${a.name}`;
-        }
-        col += `<div class="blk ${cls}" style="top:${top+2}px;height:${h-4}px"><b>${title}</b><small>${sub}</small></div>`;
-      });
-      col += `</div>`;
-      html += col;
+
+    // 토·일에는 다가오는 주. 방학 전에는 첫 주, 방학 뒤에는 수업이 있는 마지막 주.
+    const mondayOf = dt => addDays(dt, dt.getDay()===0 ? 1 : 1-dt.getDay());
+    let mon = today.getDay()===6 ? addDays(today,2) : mondayOf(today), extra = "";
+    if (mon < mondayOf(S)) { mon = mondayOf(S); extra = "방학 첫 주"; }
+    else if (today > E) {
+      mon = mondayOf(E);
+      while (mon > S && ![0,1,2,3,4].some(n=>SCHEDULE.activities.some(a=>hasActivity(a,addDays(mon,n))))) mon = addDays(mon,-7);
+      extra = "방학 마지막 수업 주";
     }
+    const days = [0,1,2,3,4].map(n=>addDays(mon,n));
+    // 주차: 월요일이 속한 달에서 몇 번째 월요일인지
+    $("weekTitle").innerHTML = `${mon.getMonth()+1}월 ${Math.ceil(mon.getDate()/7)}주차<small>${md(days[0])}(월) – ${md(days[4])}(금)${extra?" · "+extra:""}</small>`;
+
+    const tagsOf = dt => {
+      const t = [];
+      if (key(dt)===key(S)) t.push(["school","방학식"]);
+      if (isHol(dt)) t.push(["hol",SCHEDULE.holidays[key(dt)]]);
+      if (inTrip(dt)) t.push(["trip","✈ "+SCHEDULE.trip.name]);
+      (SCHEDULE.oneOff||[]).forEach(o=>{ if(o.date===key(dt)) t.push(["oneoff",`${o.name} ${o.time ? fmt12(o.time) : (o.sub||"")}`]); });
+      if (key(dt)===key(E)) t.push(["school","방학 마지막 날"]);
+      return t.map(x=>`<span class="tag ${x[0]}">${x[1]}</span>`).join("");
+    };
+
+    let html = `<div class="hd"></div>` + days.map(dt=>`<div class="hd${key(dt)===key(today)?" today":""}">${WD[dt.getDay()]}${MOBILE?"":"요일"}<span class="dt">${md(dt)}</span>${tagsOf(dt)}</div>`).join("") + `<div class="hd"></div>`;
+    html += `<div class="timecol" style="height:${H+14}px">`;
+    for(let m=g0;m<=g1;m+=60) html += `<div class="tl" style="top:${y(m)}px">${MOBILE ? (Math.floor(m/60)+":00") : (String(Math.floor(m/60)).padStart(2,"0")+":00")}</div>`;
+    html += `</div>`;
+    days.forEach(dt=>{
+      const d = dt.getDay();
+      html += `<div class="daycol${inTrip(dt)?" trip":isHol(dt)?" hol":""}" style="height:${H+14}px">`;
+      for(let m=g0;m<=g1;m+=30) html += `<div class="hl${m%60?' half':''}" style="top:${y(m)}px"></div>`;
+      SCHEDULE.activities.forEach(a=>{
+        if(!hasActivity(a,dt) || !a.start || !a.end) return;   // 월별 달력과 같은 기준
+        const special = a.calTime && a.calTime[key(dt)];       // 그날만 다른 시작 시간
+        const start = special ? special.slice(0,5) : a.start;
+        const top = y(toMin(start)), h = y(toMin(a.end))-top;
+        let cls = a.id, title = a.name, sub;
+        if(a.status==="유동"){
+          title += `${MOBILE?"<br>":" "}<span class="badge ${a.id==="enflex" ? "enflex" : "flex"}">${a.badgeLabel || "유동"}</span>`;
+          sub = MOBILE && a.rangeLabel ? a.rangeLabel.replace(" ","<br>") : (a.rangeLabel || `${fmt12(a.start)}–${fmt12(a.end)}`);
+        } else sub = `${special || fmt12(a.start)}${MOBILE?"<br>":""}–${fmt12(a.end)}`;
+        if(a.flexWeek && a.flexWeek.includes(d)) cls += " flexday";
+        html += `<div class="blk ${cls}" style="top:${top+2}px;height:${h-4}px"><b>${title}</b><small>${sub}</small></div>`;
+      });
+      html += `</div>`;
+    });
     const pr = SCHEDULE.practice;   // 시간표 오른쪽 묶음 표시
     html += `<div class="sidecol" style="height:${H+14}px"><div class="brk" style="top:${y(toMin(pr.start))}px;height:${y(toMin(pr.end))-y(toMin(pr.start))}px"><span>${pr.label}</span></div></div>`;
-    week.innerHTML = html;
+    $("week").innerHTML = html;
   })();
 
   // ---------- 월별 달력 ----------
@@ -574,6 +602,9 @@ function renderAll(){
 renderAll();
 let _rw=window.innerWidth;
 window.addEventListener("resize", () => { const nw=window.innerWidth; if((_rw<=640)!==(nw<=640)){ _rw=nw; renderAll(); } });
+// 켜 둔 채로 날짜가 바뀌면 다시 그리기
+document.addEventListener("visibilitychange", () => { if(!document.hidden && koreaToday().getTime()!==shownDay) renderAll(); });
+window.addEventListener("pageshow", () => { if(koreaToday().getTime()!==shownDay) renderAll(); });
 window.addEventListener("beforeprint", () => { PRINTING = true; renderAll(); });
 window.addEventListener("afterprint", () => { PRINTING = false; renderAll(); });
 
